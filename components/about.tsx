@@ -2,6 +2,39 @@
 
 import React, { useEffect, useState } from "react"
 
+function CountUp({ end, duration = 1600, suffix = '' }: { end: number; duration?: number; suffix?: string }) {
+  const [value, setValue] = useState(0)
+
+  useEffect(() => {
+    let raf = 0
+    const start = performance.now()
+
+    const step = (now: number) => {
+      const elapsed = now - start
+      const progress = Math.min(elapsed / duration, 1)
+      // easeOutCubic
+      const eased = 1 - Math.pow(1 - progress, 3)
+      const current = Math.floor(eased * end)
+      setValue(current)
+      if (progress < 1) {
+        raf = requestAnimationFrame(step)
+      } else {
+        setValue(end)
+      }
+    }
+
+    raf = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(raf)
+  }, [end, duration])
+
+  return (
+    <span className="text-4xl sm:text-5xl font-extrabold text-primary">
+      {value}
+      {suffix}
+    </span>
+  )
+}
+
 export default function About() {
   const [gridImages, setGridImages] = useState<string[]>([])
 
@@ -73,17 +106,17 @@ export default function About() {
 
             <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="bg-background/40 border border-border rounded-lg p-5 text-center">
-                <div className="text-4xl sm:text-5xl font-extrabold text-primary">10+</div>
+                <CountUp end={10} suffix="+" duration={1400} />
                 <div className="mt-1 text-sm font-medium text-foreground/80">Tahun Pengalaman</div>
               </div>
 
               <div className="bg-background/40 border border-border rounded-lg p-5 text-center">
-                <div className="text-4xl sm:text-5xl font-extrabold text-primary">200+</div>
+                <CountUp end={200} suffix="+" duration={1600} />
                 <div className="mt-1 text-sm font-medium text-foreground/80">Proyek Selesai</div>
               </div>
 
               <div className="bg-background/40 border border-border rounded-lg p-5 text-center">
-                <div className="text-4xl sm:text-5xl font-extrabold text-primary">150+</div>
+                <CountUp end={150} suffix="+" duration={1600} />
                 <div className="mt-1 text-sm font-medium text-foreground/80">Klien</div>
               </div>
             </div>
